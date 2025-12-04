@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<products>
+  <product id="1">
+    <name>Nike Air Max 270</name>
+    <price>150</price>
+    <image>images/products/nike_airmax_270.webp</image>
+    <category>Men</category>
+    <stock>30</stock>
+    <description>Revolutionary cushioning with a large Air unit for all-day comfort.</description>
+  </product>
+  <product id="2">
+    <name>Adidas Ultraboost 22</name>
+    <price>180</price>
+    <image>images/products/adidas_ultraboost.webp</image>
+    <category>Women</category>
+    <stock>26</stock>
+    <description>Responsive cushioning with energy-returning Boost technology.</description>
+  </product>
+  <product id="3">
+    <name>Puma RS-X³</name>
+    <price>110</price>
+    <image>images/products/puma_rsx3.webp</image>
+    <category>Men</category>
+    <stock>20</stock>
+    <description>Bold design with chunky silhouette and superior comfort.</description>
+  </product>
+  <product id="4">
+    <name>Nike Air Force 1</name>
+    <price>90</price>
+    <image>images/products/nike_airforce1.webp</image>
+    <category>Men</category>
+    <stock>15</stock>
+    <description>Classic basketball style with durable leather construction.</description>
+  </product>
+  <product id="5">
+    <name>Adidas NMD R1</name>
+    <price>130</price>
+    <image>images/products/adidas_nmd.webp</image>
+    <category>Women</category>
+    <stock>18</stock>
+    <description>Modern running shoes with distinctive plug system.</description>
+  </product>
+  <product id="6">
+    <name>New Balance 574</name>
+    <price>85</price>
+    <image>images/products/newbalance_574.webp</image>
+    <category>Men</category>
+    <stock>22</stock>
+    <description>Iconic silhouette with ENCAP cushioning technology.</description>
+  </product>
+  <product id="7">
+    <name>Nike React Infinity Run</name>
+    <price>160</price>
+    <image>images/products/nike_react.webp</image>
+    <category>Sports</category>
+    <stock>12</stock>
+    <description>Engineered for a smooth, comfortable run with maximum support.</description>
+  </product>
+  <product id="8">
+    <name>Asics Gel-Kayano 28</name>
+    <price>160</price>
+    <image>images/products/asics_kayano.jpg</image>
+    <category>Sports</category>
+    <stock>0</stock>
+    <description>Premium stability running shoes with advanced cushioning.</description>
+  </product>
+  <product id="9">
+    <name>Skechers Go Walk 5</name>
+    <price>75</price>
+    <image>images/products/skechers_gowalk.webp</image>
+    <category>Men</category>
+    <stock>28</stock>
+    <description>Lightweight walking shoes with responsive cushioning.</description>
+  </product>
+  <product id="10">
+    <name>Converse Chuck Taylor All Star</name>
+    <price>55</price>
+    <image>images/products/converse_chuck.webp</image>
+    <category>Kids</category>
+    <stock>35</stock>
+    <description>Iconic canvas sneakers with classic style.</description>
+  </product>
+  <product id="11">
+    <name>Vans Old Skool</name>
+    <price>65</price>
+    <image>images/products/vans_oldskool.webp</image>
+    <category>Kids</category>
+    <stock>20</stock>
+    <description>Classic skate shoes with durable canvas and suede.</description>
+  </product>
+  <product id="12">
+    <name>Nike Revolution 6</name>
+    <price>65</price>
+    <image>images/products/nike_revolution.webp</image>
+    <category>Kids</category>
+    <stock>32</stock>
+    <description>Soft cushioning and breathable mesh for all-day comfort.</description>
+  </product>
+</products>
