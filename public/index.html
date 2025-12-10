@@ -23,12 +23,20 @@
                     <li><a href="#" data-category="Women">Women</a></li>
                     <li><a href="#" data-category="Kids">Kids</a></li>
                     <li><a href="#" data-category="Sports">Sports</a></li>
+                    <li id="admin-link" style="display: none;"><a href="admin.html">Admin</a></li>
                 </ul>
             </nav>
             
-            <div class="cart-icon">
-                <i class="fas fa-shopping-cart" id="cart-toggle"></i>
-                <span class="cart-count">0</span>
+            <div class="header-right">
+                <div class="auth-display" id="auth-display">
+                    <!-- Will be populated by JavaScript -->
+                    <a href="login.html" class="auth-link">Login</a>
+                    <a href="signup.html" class="auth-link signup">Sign Up</a>
+                </div>
+                <div class="cart-icon">
+                    <i class="fas fa-shopping-cart" id="cart-toggle"></i>
+                    <span class="cart-count">0</span>
+                </div>
             </div>
         </div>
     </header>
@@ -135,6 +143,7 @@
     </div>
 
     <!-- JavaScript Files -->
+    <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
     <script src="js/cart.js"></script>
 </body>

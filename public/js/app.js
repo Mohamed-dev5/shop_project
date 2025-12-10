@@ -1,27 +1,21 @@
 // Main Application Module
 const App = (function () {
-    // State management
     let products = [];
     let currentCategory = 'all';
 
-    // DOM Elements
     const productsGrid = document.getElementById('products-grid');
     const categoryButtons = document.querySelectorAll('.category-btn');
     const navLinks = document.querySelectorAll('.nav-links a');
     const exploreBtn = document.getElementById('explore-btn');
 
-    // Initialize the application
     function init() {
         loadProducts();
         setupEventListeners();
     }
 
-    // Fetch products from backend via AJAX
     async function loadProducts() {
         try {
             showLoading();
-
-            // AJAX request to fetch products
             const response = await fetch('/products');
 
             if (!response.ok) {
@@ -42,7 +36,6 @@ const App = (function () {
         }
     }
 
-    // Display products in the grid
     function displayProducts(productsToShow) {
         productsGrid.innerHTML = '';
 
@@ -57,58 +50,63 @@ const App = (function () {
             return;
         }
 
-        // Create product cards
         productsToShow.forEach(product => {
             const productCard = createProductCard(product);
             productsGrid.appendChild(productCard);
         });
     }
 
-    // Create HTML for a product card
     function createProductCard(product) {
         const card = document.createElement('div');
         card.className = 'product-card';
         card.dataset.id = product.id;
         card.dataset.category = product.category;
 
-        // Use actual image from products.xml or fallback
         const imagePath = product.image || 'images/products/placeholder.jpg';
-
-        // Determine stock status and CSS class
         const stockStatus = getStockStatus(product.stock);
         const stockClass = `stock-${stockStatus.status}`;
         const isOutOfStock = product.stock === 0;
 
-        // Generate a consistent color based on product ID for fallback
         const colors = ['#3498db', '#2ecc71', '#e74c3c', '#f39c12', '#9b59b6', '#1abc9c'];
         const colorIndex = parseInt(product.id) % colors.length;
         const backgroundColor = colors[colorIndex];
 
         card.innerHTML = `
-    <div class="product-image" style="background-color: ${backgroundColor}">
-        <img src="${imagePath}" alt="${product.name}" 
-             onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${product.name}'">
-        <div class="image-fallback" style="display: none;">
-            <i class="fas fa-shoe-prints"></i>
-            <span class="fallback-text">${product.name.substring(0, 15)}...</span>
-        </div>
-        ${isOutOfStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
-    </div>
-        <div class="product-info">
-            <div class="product-category">${product.category}</div>
-            <h3 class="product-name">${product.name}</h3>
-            <div class="product-price">$${product.price.toFixed(2)}</div>
-             <div class="product-stock ${stockClass}">
+            <div class="product-image" style="background-color: ${backgroundColor}">
+                <img src="${imagePath}" alt="${product.name}" 
+                     onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${product.name}'">
+                <div class="image-fallback" style="display: none;">
+                    <i class="fas fa-shoe-prints"></i>
+                    <span class="fallback-text">${product.name.substring(0, 15)}...</span>
+                </div>
+                ${isOutOfStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
+            </div>
+            <div class="product-info">
+                <div class="product-category">${product.category}</div>
+                <h3 class="product-name">${product.name}</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                    <span style="background: #ecf0f1; padding: 4px 10px; border-radius: 15px; font-size: 0.85rem;">
+                        <i class="fas fa-tag"></i> ${product.brand}
+                    </span>
+                    <span style="background: #ecf0f1; padding: 4px 10px; border-radius: 15px; font-size: 0.85rem;">
+                        <i class="fas fa-palette"></i> ${product.color}
+                    </span>
+                    <span style="background: #ecf0f1; padding: 4px 10px; border-radius: 15px; font-size: 0.85rem;">
+                        <i class="fas fa-shoe-prints"></i> EU ${product.size}
+                    </span>
+                </div>
+                <div class="product-price">$${product.price.toFixed(2)}</div>
+                <div class="product-stock ${stockClass}">
                     <i class="fas ${stockStatus.icon}"></i>
                     ${stockStatus.text}
                 </div>
-            ${getAddToCartButtonHTML(product)}
-            <button class="view-details" data-id="${product.id}">
-                <i class="fas fa-info-circle"></i> View Details
-            </button>
-        </div>
-    `;
-        // Add event listeners to buttons
+                ${getAddToCartButtonHTML(product)}
+                <button class="view-details" data-id="${product.id}">
+                    <i class="fas fa-info-circle"></i> View Details
+                </button>
+            </div>
+        `;
+
         if (!isOutOfStock) {
             const addToCartBtn = card.querySelector('.add-to-cart');
             addToCartBtn.addEventListener('click', () => {
@@ -124,7 +122,6 @@ const App = (function () {
         return card;
     }
 
-    // Helper function to get stock status (should be defined in app.js)
     function getStockStatus(stock) {
         if (stock === 0) {
             return {
@@ -153,7 +150,6 @@ const App = (function () {
         }
     }
 
-    // Helper function to get add to cart button HTML based on stock
     function getAddToCartButtonHTML(product) {
         if (product.stock === 0) {
             return `<button class="add-to-cart disabled" disabled>
@@ -170,12 +166,9 @@ const App = (function () {
         }
     }
 
-
-    // Filter products by category
     function filterByCategory(category) {
         currentCategory = category;
 
-        // Update active states
         categoryButtons.forEach(btn => {
             if (btn.dataset.category === category) {
                 btn.classList.add('active');
@@ -184,7 +177,6 @@ const App = (function () {
             }
         });
 
-        // Update nav links
         navLinks.forEach(link => {
             if (link.dataset.category === category) {
                 link.classList.add('active');
@@ -193,7 +185,6 @@ const App = (function () {
             }
         });
 
-        // Filter products
         let filteredProducts;
         if (category === 'all') {
             filteredProducts = products;
@@ -204,10 +195,8 @@ const App = (function () {
         displayProducts(filteredProducts);
     }
 
-    // Show product details in modal (AJAX version)
     async function showProductDetails(productId) {
         try {
-            // AJAX request to fetch specific product
             const response = await fetch(`/product/${productId}`);
 
             if (!response.ok) {
@@ -223,7 +212,6 @@ const App = (function () {
             }
         } catch (error) {
             console.error('Error loading product details:', error);
-            // Fallback: Use already loaded product data
             const product = products.find(p => p.id === productId);
             if (product) {
                 displayProductModal(product);
@@ -233,56 +221,64 @@ const App = (function () {
         }
     }
 
-    // Display product details in modal with stock info
     function displayProductModal(product) {
         const modal = document.getElementById('product-modal');
         const modalBody = document.getElementById('modal-body');
 
-        // FIX: Define stockStatus before using it
         const stockStatus = getStockStatus(product.stock);
         const isOutOfStock = product.stock === 0;
         const imagePath = product.image || 'images/placeholder.jpg';
 
        modalBody.innerHTML = `
-    <div class="product-details">
-        <div class="product-details-image">
-            <img src="${imagePath}" alt="${product.name}" 
-                 onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${product.name}'">
-            <div class="image-fallback" style="display: none;">
-                <i class="fas fa-shoe-prints"></i>
+            <div class="product-details">
+                <div class="product-details-image">
+                    <img src="${imagePath}" alt="${product.name}" 
+                         onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${product.name}'">
+                    <div class="image-fallback" style="display: none;">
+                        <i class="fas fa-shoe-prints"></i>
+                    </div>
+                    ${isOutOfStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
+                </div>
+                <div class="product-details-info">
+                    <div class="product-details-category">${product.category}</div>
+                    <h2>${product.name}</h2>
+                    <div style="margin: 15px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+                        <span style="background: #3498db; color: white; padding: 6px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600;">
+                            <i class="fas fa-tag"></i> ${product.brand}
+                        </span>
+                        <span style="background: #2ecc71; color: white; padding: 6px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600;">
+                            <i class="fas fa-palette"></i> ${product.color}
+                        </span>
+                        <span style="background: #e74c3c; color: white; padding: 6px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600;">
+                            <i class="fas fa-shoe-prints"></i> Size: EU ${product.size}
+                        </span>
+                    </div>
+                    <div class="product-details-price">$${product.price.toFixed(2)}</div>
+                    
+                    <div class="product-stock-details ${stockStatus.status}">
+                        <i class="fas ${stockStatus.icon}"></i>
+                        <span class="stock-text">${stockStatus.text}</span>
+                    </div>
+                    
+                    <p class="product-details-description">
+                        ${product.description || 'Premium quality footwear with exceptional comfort and style.'}
+                    </p>
+                    
+                    ${isOutOfStock ?
+                        `<div class="out-of-stock-message">
+                            <p><i class="fas fa-clock"></i> This product is currently out of stock. Check back soon!</p>
+                            <button class="notify-me" data-id="${product.id}">
+                                <i class="fas fa-bell"></i> Notify Me When Available
+                            </button>
+                        </div>` :
+                        `<button class="add-to-cart btn-primary" data-id="${product.id}" style="padding: 12px 25px;">
+                            <i class="fas fa-cart-plus"></i> Add to Cart (${product.stock} available)
+                        </button>`
+                    }
+                </div>
             </div>
-            ${isOutOfStock ? '<div class="out-of-stock-overlay">Out of Stock</div>' : ''}
-        </div>
-        <div class="product-details-info">
-            <div class="product-details-category">${product.category}</div>
-            <h2>${product.name}</h2>
-            <div class="product-details-price">$${product.price.toFixed(2)}</div>
-            
-            <div class="product-stock-details ${stockStatus.status}">
-                <i class="fas ${stockStatus.icon}"></i>
-                <span class="stock-text">${stockStatus.text}</span>
-            </div>
-            
-            <p class="product-details-description">
-                ${product.description || 'Premium quality footwear with exceptional comfort and style.'}
-            </p>
-            
-            ${isOutOfStock ?
-                `<div class="out-of-stock-message">
-                    <p><i class="fas fa-clock"></i> This product is currently out of stock. Check back soon!</p>
-                    <button class="notify-me" data-id="${product.id}">
-                        <i class="fas fa-bell"></i> Notify Me When Available
-                    </button>
-                </div>` :
-                `<button class="add-to-cart btn-primary" data-id="${product.id}" style="padding: 12px 25px;">
-                    <i class="fas fa-cart-plus"></i> Add to Cart (${product.stock} available)
-                </button>`
-            }
-        </div>
-    </div>
-`;
+        `;
 
-        // Add event listeners
         if (!isOutOfStock) {
             const addToCartBtn = modalBody.querySelector('.add-to-cart');
             addToCartBtn.addEventListener('click', () => {
@@ -308,24 +304,20 @@ const App = (function () {
         });
     }
 
-    // Notify when product is back in stock
     function notifyWhenAvailable(productId, productName) {
         const email = prompt(`Enter your email to be notified when ${productName} is back in stock:`);
         if (email && email.includes('@')) {
-            // In a real app, you would send this to your backend
             alert(`Thank you! We'll notify you at ${email} when ${productName} is back in stock.`);
         } else if (email) {
             alert('Please enter a valid email address.');
         }
     }
 
-    // Close modal
     function closeModal() {
         const modal = document.getElementById('product-modal');
         modal.classList.remove('active');
     }
 
-    // Show loading spinner
     function showLoading() {
         productsGrid.innerHTML = `
             <div class="loading-spinner">
@@ -335,7 +327,6 @@ const App = (function () {
         `;
     }
 
-    // Show error message
     function showError(message) {
         productsGrid.innerHTML = `
             <div class="error-message">
@@ -350,7 +341,6 @@ const App = (function () {
         retryBtn.addEventListener('click', loadProducts);
     }
 
-    // Set up event listeners
     function setupEventListeners() {
         categoryButtons.forEach(button => {
             button.addEventListener('click', () => {
@@ -361,13 +351,15 @@ const App = (function () {
 
         navLinks.forEach(link => {
             link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const category = link.dataset.category;
-                filterByCategory(category);
+                if (link.dataset.category) {
+                    e.preventDefault();
+                    const category = link.dataset.category;
+                    filterByCategory(category);
 
-                document.querySelector('.products-section').scrollIntoView({
-                    behavior: 'smooth'
-                });
+                    document.querySelector('.products-section').scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
             });
         });
 
@@ -380,7 +372,6 @@ const App = (function () {
         }
     }
 
-    // Public API
     return {
         init: init,
         filterByCategory: filterByCategory,
@@ -388,5 +379,4 @@ const App = (function () {
     };
 })();
 
-// Initialize app when DOM is loaded
 document.addEventListener('DOMContentLoaded', App.init);

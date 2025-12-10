@@ -19,8 +19,10 @@ const Cart = (function () {
         loadCartFromStorage();
         updateCartUI();
         setupEventListeners();
+        setupNotificationStyles();
     }
-    // Add this function at the beginning of the Cart module
+
+    // Add notification styles
     function setupNotificationStyles() {
         if (!document.getElementById('notification-styles')) {
             const style = document.createElement('style');
@@ -104,13 +106,22 @@ const Cart = (function () {
         }
     }
 
-    // Add item to cart with stock validation
+    // Add item to cart with stock validation and auth check
     async function addToCart(product, quantity = 1) {
+        // Check if user is logged in
+        if (!Auth.isAuthenticated()) {
+            showNotification('Please login to add items to cart', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+            return;
+        }
+
         // Check stock availability
         const stockInfo = await checkStock(product.id, quantity);
 
         if (!stockInfo) {
-            showNotification('Unable to check stock availability. Please try again.');
+            showNotification('Unable to check stock availability. Please try again.', 'error');
             return;
         }
 
@@ -148,8 +159,6 @@ const Cart = (function () {
         updateCartUI();
 
         // Show confirmation
-        showNotification(`${product.name} added to cart! (${stockInfo.available - totalRequested} left in stock)`);
-
         const remainingStock = stockInfo.available - totalRequested;
         showNotification(`${product.name} added to cart! (${remainingStock} left in stock)`, 'success');
     }
@@ -185,10 +194,17 @@ const Cart = (function () {
 
     // Clear entire cart
     function clearCart() {
-        cart = [];
-        saveCartToStorage();
-        updateCartUI();
-        showNotification('Cart cleared!');
+        if (cart.length === 0) {
+            showNotification('Cart is already empty!', 'info');
+            return;
+        }
+        
+        if (confirm('Are you sure you want to clear your cart?')) {
+            cart = [];
+            saveCartToStorage();
+            updateCartUI();
+            showNotification('Cart cleared!', 'success');
+        }
     }
 
     // Calculate cart total
@@ -233,7 +249,7 @@ const Cart = (function () {
 
         div.innerHTML = `
             <div class="cart-item-image">
-                <img src="${imagePath}" alt="${item.name}" onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${item.name}'; this.nextElementSibling.style.display='none'">
+                <img src="${imagePath}" alt="${item.name}" onerror="this.onerror=null; this.src='images/placeholder.jpg'; this.alt='${item.name}';">
             </div>
            <div class="cart-item-details ${lowStockClass}">
                 <div class="cart-item-name">${item.name}</div>
@@ -265,48 +281,10 @@ const Cart = (function () {
 
         removeBtn.addEventListener('click', () => {
             removeFromCart(item.id);
+            showNotification(`${item.name} removed from cart`, 'info');
         });
 
         return div;
-    }
-    // Check for low stock items in cart
-    async function checkLowStockItems() {
-        const lowStockItems = [];
-
-        for (const item of cart) {
-            const stockInfo = await checkStock(item.id, item.quantity);
-            if (stockInfo && stockInfo.available <= 5) {
-                lowStockItems.push({
-                    name: item.name,
-                    available: stockInfo.available,
-                    inCart: item.quantity
-                });
-            }
-        }
-
-        if (lowStockItems.length > 0) {
-            showLowStockWarning(lowStockItems);
-        }
-    }
-
-    // Show low stock warning
-    function showLowStockWarning(lowStockItems) {
-        // Check if warning is already shown
-        if (document.querySelector('.low-stock-banner')) {
-            return;
-        }
-
-        const warningHTML = `
-            <div class="low-stock-banner">
-                <i class="fas fa-exclamation-triangle"></i>
-                <span>Some items in your cart are low in stock! Complete your purchase soon.</span>
-            </div>
-        `;
-
-        const cartHeader = document.querySelector('.cart-header');
-        if (cartHeader) {
-            cartHeader.insertAdjacentHTML('afterend', warningHTML);
-        }
     }
 
     // Update cart summary
@@ -342,24 +320,32 @@ const Cart = (function () {
         document.body.style.overflow = '';
     }
 
+    // Checkout function with authentication check
     async function checkout() {
-        if (cart.length === 0) {
-            alert('Your cart is empty!');
+        // Check if user is logged in
+        const user = Auth.getCurrentUser();
+        const token = Auth.getToken();
+        
+        if (!user || !token) {
+            showNotification('Please login to checkout', 'warning');
+            closeCartSidebar();
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
             return;
         }
 
-        // Debug: Log cart contents
-        console.log('=== CHECKOUT DEBUG ===');
-        console.log('Cart items before checkout:', cart);
+        if (cart.length === 0) {
+            showNotification('Your cart is empty!', 'warning');
+            return;
+        }
 
-        // Ensure all IDs are strings (XML expects string IDs)
+        // Validate cart items
         const validatedCart = cart.map(item => ({
             ...item,
-            id: String(item.id), // Convert ID to string
+            id: String(item.id),
             quantity: parseInt(item.quantity) || 1
         }));
-
-        console.log('Validated cart:', validatedCart);
 
         const orderData = {
             items: validatedCart,
@@ -367,23 +353,19 @@ const Cart = (function () {
             timestamp: new Date().toISOString()
         };
 
-        console.log('Order data being sent:', orderData);
-
         try {
             checkoutBtn.disabled = true;
-            checkoutBtn.textContent = 'Processing...';
+            checkoutBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
 
             const response = await fetch('/order', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(orderData)
             });
 
-            console.log('Response status:', response.status, response.statusText);
-
-            // Check content type before parsing
             const contentType = response.headers.get('content-type');
             if (!contentType || !contentType.includes('application/json')) {
                 const text = await response.text();
@@ -392,30 +374,29 @@ const Cart = (function () {
             }
 
             const data = await response.json();
-            console.log('Response data:', data);
 
             if (!response.ok) {
-                // Handle 400/500 errors that return JSON
                 throw new Error(data.message || `HTTP ${response.status}`);
             }
 
             if (data.success) {
-                // Success!
                 showNotification(`✅ Order #${data.orderId} placed successfully!`, 'success');
                 clearCart();
                 closeCartSidebar();
+                
+                // Refresh products to show updated stock
                 if (typeof App !== 'undefined' && App.init) {
-                    App.init(); // Refresh products
+                    setTimeout(() => {
+                        App.init();
+                    }, 1000);
                 }
             } else if (data.outOfStock) {
-                // Handle out of stock
                 let message = 'Some items are out of stock:\n\n';
                 data.outOfStock.forEach(item => {
                     message += `• ${item.productName}: Requested ${item.requested}, Available ${item.available}\n`;
                 });
                 alert(message);
 
-                // Remove out of stock items
                 data.outOfStock.forEach(item => {
                     removeFromCart(item.productId);
                 });
@@ -426,9 +407,8 @@ const Cart = (function () {
             }
 
         } catch (error) {
-            console.error('Checkout error details:', error);
+            console.error('Checkout error:', error);
 
-            // FIXED: Better error handling
             let userMessage = 'Checkout failed. ';
             if (error.message.includes('NetworkError') || error.message.includes('Failed to fetch')) {
                 userMessage = 'Please check your internet connection.';
@@ -436,35 +416,32 @@ const Cart = (function () {
                 userMessage = 'Server error. Please try again later.';
             } else if (error.message.includes('400')) {
                 userMessage = 'Invalid request. Please refresh the page.';
+            } else if (error.message.includes('401')) {
+                userMessage = 'Please login again to checkout.';
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
             } else {
                 userMessage = error.message;
             }
 
-            // Use the fixed showNotification function
             showNotification(userMessage, 'error');
-
-            // Log for debugging
-            console.error('Full error:', error);
         } finally {
             checkoutBtn.disabled = false;
-            checkoutBtn.textContent = 'Proceed to Checkout';
+            checkoutBtn.innerHTML = '<i class="fas fa-shopping-bag"></i> Proceed to Checkout';
         }
     }
 
     // Show notification
-    // Show notification with different types
     function showNotification(message, type = 'success') {
-        // Remove any existing notifications
         document.querySelectorAll('.notification').forEach(n => n.remove());
 
-        // Create notification element
         const notification = document.createElement('div');
         notification.className = `notification ${type}`;
-        notification.textContent = message;
+        notification.innerHTML = `<i class="fas fa-${getNotificationIcon(type)}"></i> ${message}`;
 
         document.body.appendChild(notification);
 
-        // Remove after 3 seconds
         setTimeout(() => {
             notification.style.animation = 'slideOut 0.3s ease';
             setTimeout(() => {
@@ -475,48 +452,28 @@ const Cart = (function () {
         }, 3000);
     }
 
-    // Set up event listeners
-    function setupEventListeners() {
-        // Cart toggle
-        cartToggle.addEventListener('click', toggleCart);
-
-        // Close cart
-        closeCart.addEventListener('click', closeCartSidebar);
-
-        // Overlay click
-        overlay.addEventListener('click', closeCartSidebar);
-
-        // Checkout button
-        checkoutBtn.addEventListener('click', checkout);
-
-        // Clear cart button
-        clearCartBtn.addEventListener('click', clearCart);
-    }
-
-    // Add CSS animations for notifications
-    function addNotificationStyles() {
-        if (!document.getElementById('notification-styles')) {
-            const style = document.createElement('style');
-            style.id = 'notification-styles';
-            style.textContent = `
-                @keyframes slideIn {
-                    from { transform: translateX(100%); opacity: 0; }
-                    to { transform: translateX(0); opacity: 1; }
-                }
-                @keyframes slideOut {
-                    from { transform: translateX(0); opacity: 1; }
-                    to { transform: translateX(100%); opacity: 0; }
-                }
-            `;
-            document.head.appendChild(style);
+    // Get notification icon based on type
+    function getNotificationIcon(type) {
+        switch(type) {
+            case 'success': return 'check-circle';
+            case 'error': return 'times-circle';
+            case 'warning': return 'exclamation-triangle';
+            case 'info': return 'info-circle';
+            default: return 'check-circle';
         }
     }
 
+    // Set up event listeners
+    function setupEventListeners() {
+        cartToggle.addEventListener('click', toggleCart);
+        closeCart.addEventListener('click', closeCartSidebar);
+        overlay.addEventListener('click', closeCartSidebar);
+        checkoutBtn.addEventListener('click', checkout);
+        clearCartBtn.addEventListener('click', clearCart);
+    }
+
     // Initialize cart when DOM is loaded
-    document.addEventListener('DOMContentLoaded', () => {
-        addNotificationStyles();
-        init();
-    });
+    document.addEventListener('DOMContentLoaded', init);
 
     // Public API
     return {
